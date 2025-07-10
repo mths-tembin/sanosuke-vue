@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_レイヤー_1" data-name="レイヤー_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 375 339">
+  <!-- Generator: Adobe Illustrator 29.6.1, SVG Export Plug-In . SVG Version: 2.1.1 Build 9)  -->
+  <defs>
+    <style>
+      .st0, .st1 {
+        fill: none;
+      }
+
+      .st2 {
+        clip-path: url(#clippath-1);
+      }
+
+      .st3 {
+        fill: #fff;
+      }
+
+      .st1 {
+        clip-rule: evenodd;
+      }
+
+      .st4 {
+        clip-path: url(#clippath);
+      }
+    </style>
+    <clipPath id="clippath">
+      <path class="st1" d="M324.9,44.4c-28.6-25-68.6-39.4-115.2-39.4C88.4,5,5.9,98.6,5.9,98.6l23.2,36.9s12.9,1.1,6.1-20.7c5.9-11.1,17.4-26.1,39.9-43.3v245.9c-9.7,2.7-22.5,7.9-13.8,16.6h66.8c8.8-8.8-5.1-14.1-13.5-16.6v-58s45.8,18,95.1,18,82.8-12.9,112.2-36.2c29.4-23.2,48.3-57.8,48.1-97.4,0-38.8-16.5-74.5-45.2-99.4M205.6,254.4c-38,0-70-7.3-91.1-17.7V52.3c23.2-16.5,60.7-26.6,91.1-26.5,36.9,0,65.8,14,85.4,35.1,19.5,21.3,30.2,49.5,30.3,82.4-.1,32-11.5,58.3-31.8,78.6-20.3,20-49.8,32.7-83.9,32.7Z"/>
+    </clipPath>
+    <clipPath id="clippath-1">
+      <rect class="st0" x="-62.2" y="-92" width="512" height="512"/>
+    </clipPath>
+  </defs>
+  <g id="p">
+    <g class="st4">
+      <g class="st2">
+        <rect class="st3" x=".9" width="374.1" height="339"/>
+      </g>
+    </g>
+  </g>
+</svg>

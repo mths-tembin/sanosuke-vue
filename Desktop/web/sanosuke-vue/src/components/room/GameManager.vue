@@ -1,7 +1,7 @@
 <template>
   <div class="game-manager">
     <!-- ゲーム選択画面 -->
-    <div v-if="!currentGame" class="game-selection">
+    <div v-if="!currentGame && !gameEnded" class="game-selection">
       <h3 class="game-title">さのすけと遊ぼう！</h3>
       <div class="game-grid">
         <div 
@@ -51,6 +51,7 @@ import ToyGame from './ToyGame.vue'
 import FoodGame from './FoodGame.vue'
 
 const currentGame = ref(null)
+const gameEnded = ref(false)
 
 // 利用可能なゲーム
 const availableGames = [
@@ -77,11 +78,13 @@ const availableGames = [
 // ゲーム開始
 const startGame = (gameId) => {
   currentGame.value = gameId
+  gameEnded.value = false
 }
 
 // ゲーム終了
 const endGame = () => {
   currentGame.value = null
+  gameEnded.value = false
 }
 </script>
 
@@ -93,11 +96,12 @@ const endGame = () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 12px;
+  background: var(--color-bg-main, #c1b8ac);
+  border-radius: var(--radius-lg, 24px);
   padding: 2rem;
-  color: white;
+  color: var(--color-secondary, #3f3b35);
   position: relative;
+  font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif);
 }
 
 .game-selection {
@@ -110,6 +114,8 @@ const endGame = () => {
   font-size: 2rem;
   margin-bottom: 2rem;
   font-weight: bold;
+  font-family: var(--font-h1, "annabelle", sans-serif);
+  color: var(--color-secondary, #3f3b35);
 }
 
 .game-grid {
@@ -120,19 +126,22 @@ const endGame = () => {
 }
 
 .game-card {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--color-bg-card, #fff);
   backdrop-filter: blur(10px);
-  border-radius: 12px;
+  border-radius: var(--radius-md, 16px);
   padding: 2rem;
   cursor: pointer;
   transition: all 0.3s ease;
   border: 2px solid transparent;
+  box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.08));
+  color: var(--color-secondary, #3f3b35);
 }
 
 .game-card:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--color-bg-accent, #d1ccbe);
   transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--color-primary, #aa7748);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
 }
 
 .game-icon {
@@ -144,12 +153,15 @@ const endGame = () => {
   font-size: 1.5rem;
   font-weight: bold;
   margin-bottom: 0.5rem;
+  font-family: var(--font-h1, "annabelle", sans-serif);
+  color: var(--color-secondary, #3f3b35);
 }
 
 .game-description {
   font-size: 1rem;
-  opacity: 0.9;
+  opacity: 0.8;
   line-height: 1.5;
+  color: var(--color-secondary, #3f3b35);
 }
 
 .back-button {
@@ -160,19 +172,20 @@ const endGame = () => {
 }
 
 .back-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--color-primary, #aa7748);
   color: white;
   border: none;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm, 8px);
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.3s ease;
   backdrop-filter: blur(10px);
+  font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif);
 }
 
 .back-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-secondary, #3f3b35);
   transform: translateX(-2px);
 }
 

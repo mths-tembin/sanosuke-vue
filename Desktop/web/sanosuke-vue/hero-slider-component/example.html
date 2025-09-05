@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue Hero Slider - Example</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .example-section {
+      margin-bottom: 3rem;
+      padding: 2rem;
+      border: 1px solid #e1e5e9;
+      border-radius: 8px;
+      background: #f8f9fa;
+    }
+    
+    .example-title {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+    
+    .code-block {
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    
+    .controls {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 4px;
+      background: #3182ce;
+      color: white;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    
+    .btn:hover {
+      background: #2c5aa0;
+    }
+    
+    .btn.secondary {
+      background: #718096;
+    }
+    
+    .btn.secondary:hover {
+      background: #4a5568;
+    }
+    
+    .status {
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: #e6fffa;
+      border: 1px solid #81e6d9;
+      border-radius: 4px;
+      color: #234e52;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="container">
+      <h1>Vue Hero Slider - 使用例</h1>
+      
+      <!-- 基本的な使用例 -->
+      <div class="example-section">
+        <h2 class="example-title">1. 基本的な使用例</h2>
+        <div class="code-block">
+&lt;HeroSlider :slides="basicSlides" /&gt;
+        </div>
+        <HeroSlider :slides="basicSlides" />
+      </div>
+      
+      <!-- カスタム設定例 -->
+      <div class="example-section">
+        <h2 class="example-title">2. カスタム設定例</h2>
+        <div class="code-block">
+&lt;HeroSlider 
+  :slides="customSlides"
+  :autoplay-interval="3000"
+  :show-progress-indicator="true"
+  @slide-change="onSlideChange"
+  @action="onAction"
+/&gt;
+        </div>
+        <HeroSlider 
+          :slides="customSlides"
+          :autoplay-interval="3000"
+          :show-progress-indicator="true"
+          @slide-change="onSlideChange"
+          @action="onAction"
+        />
+        <div class="status" v-if="statusMessage">
+          {{ statusMessage }}
+        </div>
+      </div>
+      
+      <!-- 手動ナビゲーション例 -->
+      <div class="example-section">
+        <h2 class="example-title">3. 手動ナビゲーション例</h2>
+        <div class="code-block">
+&lt;HeroSlider ref="manualSlider" :slides="manualSlides" /&gt;
+&lt;button @click="goToSlide(0)"&gt;最初のスライド&lt;/button&gt;
+&lt;button @click="goToSlide(1)"&gt;2番目のスライド&lt;/button&gt;
+        </div>
+        <HeroSlider ref="manualSlider" :slides="manualSlides" />
+        <div class="controls">
+          <button class="btn" @click="goToSlide(0)">最初のスライド</button>
+          <button class="btn" @click="goToSlide(1)">2番目のスライド</button>
+          <button class="btn" @click="goToSlide(2)">3番目のスライド</button>
+        </div>
+      </div>
+      
+      <!-- プログレスインジケーターなし例 -->
+      <div class="example-section">
+        <h2 class="example-title">4. プログレスインジケーターなし例</h2>
+        <div class="code-block">
+&lt;HeroSlider 
+  :slides="noProgressSlides"
+  :show-progress-indicator="false"
+  :autoplay-interval="4000"
+/&gt;
+        </div>
+        <HeroSlider 
+          :slides="noProgressSlides"
+          :show-progress-indicator="false"
+          :autoplay-interval="4000"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createApp } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js'
+    
+    // HeroSliderコンポーネントを定義（実際の実装）
+    const HeroSlider = {
+      name: 'HeroSlider',
+      props: {
+        slides: {
+          type: Array,
+          required: true,
+          default: () => []
+        },
+        autoplayInterval: {
+          type: Number,
+          default: 5000
+        },
+        showProgressIndicator: {
+          type: Boolean,
+          default: true
+        },
+        autoplay: {
+          type: Boolean,
+          default: true
+        }
+      },
+      data() {
+        return {
+          currentSlide: 0,
+          progressAnimationId: null
+        }
+      },
+      computed: {
+        nextSlideIndex() {
+          return (this.currentSlide + 1) % this.slides.length
+        },
+        nextSlideImage() {
+          return this.slides[this.nextSlideIndex]?.image || ''
+        }
+      },
+      mounted() {
+        this.initProgressBar()
+        if (this.autoplay) {
+          this.startAutoplay()
+        }
+        this.preloadNextImage()
+      },
+      beforeUnmount() {
+        this.stopAutoplay()
+        if (this.progressAnimationId) {
+          cancelAnimationFrame(this.progressAnimationId)
+        }
+      },
+      methods: {
+        async nextSlide() {
+          if (this.progressAnimationId) {
+            cancelAnimationFrame(this.progressAnimationId)
+            this.progressAnimationId = null
+          }
+          
+          await this.preloadImage(this.nextSlideImage)
+          this.currentSlide = this.nextSlideIndex
+          
+          if (this.autoplay) {
+            this.startAutoProgressAnimation()
+          }
+          
+          this.$emit('slide-change', {
+            currentSlide: this.currentSlide,
+            slide: this.slides[this.currentSlide]
+          })
+        },
+        
+        preloadImage(src) {
+          return new Promise((resolve) => {
+            if (!src) {
+              resolve()
+              return
+            }
+            const img = new Image()
+            img.onload = () => resolve()
+            img.onerror = () => resolve()
+            img.src = src
+          })
+        },
+        
+        async preloadNextImage() {
+          await this.preloadImage(this.nextSlideImage)
+        },
+        
+        startAutoplay() {
+          if (this.showProgressIndicator) {
+            this.startAutoProgressAnimation()
+          } else {
+            this.autoplayIntervalId = setInterval(() => {
+              this.nextSlide()
+            }, this.autoplayInterval)
+          }
+        },
+        
+        stopAutoplay() {
+          if (this.progressAnimationId) {
+            cancelAnimationFrame(this.progressAnimationId)
+            this.progressAnimationId = null
+          }
+          if (this.autoplayIntervalId) {
+            clearInterval(this.autoplayIntervalId)
+            this.autoplayIntervalId = null
+          }
+        },
+        
+        handleAction(action, slide) {
+          this.$emit('action', { action, slide })
+        },
+        
+        initProgressBar() {
+          const circle = this.$refs.progressCircle
+          if (circle) {
+            const radius = 45
+            const circumference = 2 * Math.PI * radius
+            circle.style.strokeDasharray = circumference
+            circle.style.strokeDashoffset = circumference
+          }
+        },
+        
+        startAutoProgressAnimation() {
+          if (this.progressAnimationId) {
+            cancelAnimationFrame(this.progressAnimationId)
+            this.progressAnimationId = null
+          }
+          
+          const circle = this.$refs.progressCircle
+          if (circle) {
+            const radius = 45
+            const circumference = 2 * Math.PI * radius
+            
+            circle.style.transition = 'none'
+            circle.style.strokeDashoffset = circumference
+            
+            setTimeout(() => {
+              circle.style.transition = 'stroke-dashoffset 0.1s ease'
+            }, 10)
+            
+            setTimeout(() => {
+              let progress = 0
+              const duration = this.autoplayInterval
+              const interval = 16
+              
+              const animate = () => {
+                if (!this.progressAnimationId) {
+                  return
+                }
+                
+                progress += interval / duration
+                if (progress <= 1) {
+                  const offset = circumference * (1 - progress)
+                  circle.style.strokeDashoffset = offset
+                  this.progressAnimationId = requestAnimationFrame(animate)
+                } else {
+                  this.progressAnimationId = null
+                  this.nextSlide()
+                }
+              }
+              
+              this.progressAnimationId = requestAnimationFrame(animate)
+            }, 50)
+          }
+        },
+        
+        resetLoadingAnimation() {
+          if (this.progressAnimationId) {
+            cancelAnimationFrame(this.progressAnimationId)
+            this.progressAnimationId = null
+          }
+          
+          const circle = this.$refs.progressCircle
+          if (circle) {
+            const radius = 45
+            const circumference = 2 * Math.PI * radius
+            circle.style.strokeDashoffset = circumference
+          }
+        },
+        
+        goToSlide(index) {
+          if (index >= 0 && index < this.slides.length && index !== this.currentSlide) {
+            this.currentSlide = index
+            this.resetLoadingAnimation()
+            if (this.autoplay) {
+              this.startAutoProgressAnimation()
+            }
+            this.$emit('slide-change', {
+              currentSlide: this.currentSlide,
+              slide: this.slides[this.currentSlide]
+            })
+          }
+        }
+      },
+      template: `
+        <section class="hero-slider">
+          <div class="slider-container" ref="sliderContainer">
+            <div 
+              class="slide" 
+              v-for="(slide, index) in slides" 
+              :key="index"
+              :class="{ 'active': currentSlide === index }"
+              :style="{ backgroundImage: \`url(\${slide.image})\` }"
+            >
+              <div class="slide-overlay">
+                <div class="slide-content">
+                  <h1 class="slide-title">{{ slide.title }}</h1>
+                  <p class="slide-description">{{ slide.description }}</p>
+                  <div class="slide-actions" v-if="slide.buttonText">
+                    <button class="btn-primary" @click="handleAction(slide.action, slide)">
+                      {{ slide.buttonText }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="loading-indicator" v-if="showProgressIndicator">
+            <div class="loading-spinner">
+              <div class="next-image-preview" :style="{ backgroundImage: \`url(\${nextSlideImage})\` }"></div>
+              <svg viewBox="0 0 100 100" class="progress-ring">
+                <circle cx="50" cy="50" r="45" stroke="rgba(255, 255, 255, 0.2)" stroke-width="3" fill="none" class="progress-ring-back"/>
+                <circle cx="50" cy="50" r="45" stroke="var(--text-light, #ffffff)" stroke-width="3" fill="none" class="progress-ring-front" ref="progressCircle"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+      `
+    }
+    
+    const app = createApp({
+      components: {
+        HeroSlider
+      },
+      data() {
+        return {
+          statusMessage: '',
+          basicSlides: [
+            {
+              title: 'シンプルなスライド',
+              description: '基本的な使用方法の例です',
+              image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop'
+            },
+            {
+              title: '美しいデザイン',
+              description: 'モダンなWebデザインの例',
+              image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=1200&h=800&fit=crop'
+            }
+          ],
+          customSlides: [
+            {
+              title: 'カスタム設定',
+              description: '3秒間隔で自動再生、イベントハンドリング付き',
+              image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop',
+              buttonText: '詳細を見る',
+              action: 'view-details'
+            },
+            {
+              title: 'イベント処理',
+              description: 'スライド変更やボタンクリックのイベントを処理',
+              image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop',
+              buttonText: 'アクション実行',
+              action: 'execute-action'
+            }
+          ],
+          manualSlides: [
+            {
+              title: '手動ナビゲーション',
+              description: 'ボタンでスライドを手動切り替え',
+              image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=1200&h=800&fit=crop'
+            },
+            {
+              title: '2番目のスライド',
+              description: '手動で切り替え可能',
+              image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop'
+            },
+            {
+              title: '3番目のスライド',
+              description: '最後のスライドです',
+              image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop'
+            }
+          ],
+          noProgressSlides: [
+            {
+              title: 'プログレスなし',
+              description: 'プログレスインジケーターを非表示にした例',
+              image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop'
+            },
+            {
+              title: 'シンプルな自動再生',
+              description: '4秒間隔で自動切り替え',
+              image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=1200&h=800&fit=crop'
+            }
+          ]
+        }
+      },
+      methods: {
+        onSlideChange({ currentSlide, slide }) {
+          this.statusMessage = `スライドが変更されました: ${currentSlide + 1}番目 - ${slide.title}`
+          setTimeout(() => {
+            this.statusMessage = ''
+          }, 3000)
+        },
+        onAction({ action, slide }) {
+          this.statusMessage = `アクションが実行されました: ${action} - ${slide.title}`
+          setTimeout(() => {
+            this.statusMessage = ''
+          }, 3000)
+        },
+        goToSlide(index) {
+          this.$refs.manualSlider.goToSlide(index)
+        }
+      }
+    })
+    
+    app.mount('#app')
+  </script>
+  
+  <style>
+    .hero-slider {
+      position: relative;
+      height: 60vh;
+      overflow: hidden;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    
+    .slider-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.1);
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    .slide-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        135deg,
+        rgba(10, 26, 46, 0.7) 0%,
+        rgba(10, 26, 46, 0.5) 50%,
+        rgba(10, 26, 46, 0.3) 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .slide-content {
+      text-align: center;
+      color: #ffffff;
+      max-width: 800px;
+      padding: 2rem;
+      animation: slideInUp 1s ease-out;
+    }
+    
+    .slide-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .slide-description {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+    
+    .slide-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+    }
+    
+    .loading-indicator {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      z-index: 20;
+      animation: slideInLeft 0.5s ease-out;
+    }
+    
+    .loading-spinner {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .progress-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    
+    .progress-ring-back {
+      stroke-dasharray: 283;
+      stroke-dashoffset: 0;
+    }
+    
+    .progress-ring-front {
+      stroke-dasharray: 283;
+      stroke-dashoffset: 283;
+      transition: stroke-dashoffset 0.1s ease;
+    }
+    
+    .next-image-preview {
+      position: absolute;
+      top: 10%;
+      left: 10%;
+      width: 80%;
+      height: 80%;
+      background-size: cover;
+      background-position: center;
+      border-radius: 50%;
+      opacity: 0.8;
+      z-index: 1;
+      animation: pulse 2s ease-in-out infinite;
+      box-sizing: border-box;
+    }
+    
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+    
+    @media (max-width: 768px) {
+      .hero-slider {
+        height: 50vh;
+      }
+      
+      .slide-title {
+        font-size: 2rem;
+      }
+      
+      .slide-description {
+        font-size: 1rem;
+      }
+      
+      .loading-spinner {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</body>
+</html>

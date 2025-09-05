@@ -22,28 +22,46 @@
         </div>
         
         <!-- ニュース一覧 -->
-        <div v-else-if="newsPosts.length > 0" class="grid gap-6">
-          <article v-for="post in newsPosts" :key="post.id" class="border-b border-gray-300 pb-3">
-            <div class="mb-1">
-              <time class="text-sm opacity-70">{{ formatDate(post.publishedAt) }}</time>
+        <div v-else-if="newsPosts.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <article v-for="post in newsPosts" :key="post.id" class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden border border-gray-100">
+            <!-- 画像がある場合 -->
+            <div v-if="post.Image" class="relative h-48 overflow-hidden">
+              <img 
+                :src="`${STRAPI_API_URL}${post.Image.url}`"
+                :alt="post.Image.alternativeText || post.title"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              />
+              <!-- カテゴリーラベル（画像上にオーバーレイ） -->
+              <div v-if="post.category" class="absolute top-3 left-3">
+                <span class="inline-block px-3 py-1 text-xs font-medium bg-white/90 backdrop-blur-sm text-stone-700 rounded-full shadow-sm">
+                  {{ post.category.name }}
+                </span>
+              </div>
             </div>
-            <div class="flex items-start gap-3 mb-3">
-              <!-- カテゴリーラベル -->
-              <span 
-                v-if="post.category"
-                class="inline-block px-2 py-1 text-xs font-medium bg-stone-600 text-white rounded-full whitespace-nowrap flex-shrink-0"
-              >
-                {{ post.category.name || post.category }}
-              </span>
+            
+            <!-- カードコンテンツ -->
+            <div class="p-4">
+              <!-- 日付 -->
+              <time class="text-xs text-gray-500 mb-2 block">
+                {{ formatDate(post.publishDate || post.publishedAt) }}
+              </time>
+              
+              <!-- カテゴリーラベル（画像がない場合） -->
+              <div v-if="!post.Image && post.category" class="mb-3">
+                <span class="inline-block px-2 py-1 text-xs font-medium bg-stone-100 text-stone-700 rounded-full">
+                  {{ post.category.name }}
+                </span>
+              </div>
+              
               <!-- タイトル -->
               <h2 
                 @click="openNewsDetail(post)"
-                class="text-[16px] font-bold cursor-pointer hover:opacity-80 transition-opacity flex-1"
+                class="text-lg font-bold text-gray-900 hover:text-stone-600 cursor-pointer transition-colors duration-200 line-clamp-2"
+                style="font-size: 18px;"
               >
                 {{ post.title }}
               </h2>
             </div>
-            <p class="mb-3">{{ post.excerpt }}</p>
           </article>
         </div>
         
@@ -69,7 +87,7 @@
                 {{ selectedNews.title }}
               </h2>
               <time class="text-sm text-gray-500 mt-3 block">
-                {{ formatDate(selectedNews.publishedAt) }}
+                {{ formatDate(selectedNews.publishDate || selectedNews.publishedAt) }}
               </time>
             </div>
             <button 
@@ -86,7 +104,15 @@
         
         <!-- コンテンツ部分 -->
         <div class="px-8 py-8 bg-white">
-          <div class="prose max-w-none" v-html="selectedNews.content"></div>
+          <!-- 画像がある場合は表示 -->
+          <div v-if="selectedNews.Image" class="mb-6">
+            <img 
+              :src="`${STRAPI_API_URL}${selectedNews.Image.url}`"
+              :alt="selectedNews.Image.alternativeText || selectedNews.title"
+              class="w-full h-auto max-h-96 object-contain rounded-lg"
+            />
+          </div>
+          <div class="prose max-w-none" v-html="formatContent(selectedNews.content)"></div>
         </div>
       </div>
     </div>
@@ -96,13 +122,6 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { createClient } from 'microcms-js-sdk'
-
-// Micro CMSクライアントの初期化
-const client = createClient({
-  serviceDomain: 'sanosuke-news',
-  apiKey: 'UgDnyiHJG6xpbWeHQjJbGz5yM4RYAu5uHeBM',
-})
 
 const route = useRoute()
 const newsPosts = ref([])
@@ -110,24 +129,34 @@ const loading = ref(true)
 const error = ref(null)
 const selectedNews = ref(null)
 
+// Strapi APIのベースURL（明示的に1337を指定）
+const STRAPI_API_URL = 'http://localhost:1337'
+
 // ニュース記事を取得
 const fetchNews = async () => {
   try {
     loading.value = true
     error.value = null
     
-    const data = await client.getList({
-      endpoint: 'news',
-      queries: {
-        orders: '-publishedAt',
-        limit: 50
-      }
-    })
+    console.log('Strapi API URL:', STRAPI_API_URL)
     
-    newsPosts.value = data.contents
+    const response = await fetch(`${STRAPI_API_URL}/api/news-articles?populate=*&sort=publishedAt:desc`)
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+    
+    const data = await response.json()
+    console.log('Strapi response:', data)
+    
+    if (data.data) {
+      newsPosts.value = data.data
+    } else {
+      newsPosts.value = []
+    }
   } catch (err) {
     console.error('ニュース記事の取得に失敗しました:', err)
-    error.value = 'ニュース記事の読み込みに失敗しました。'
+    error.value = `ニュース記事の読み込みに失敗しました: ${err.message}`
   } finally {
     loading.value = false
   }
@@ -144,6 +173,29 @@ const formatDate = (dateString) => {
   })
 }
 
+// Strapiのリッチテキストエディタ形式のcontentをHTMLに変換
+const formatContent = (content) => {
+  if (!content) return ''
+  
+  // 文字列の場合はそのまま返す
+  if (typeof content === 'string') {
+    return content
+  }
+  
+  // 配列の場合はStrapiのリッチテキストエディタ形式として処理
+  if (Array.isArray(content)) {
+    return content.map(block => {
+      if (block.type === 'paragraph') {
+        const text = block.children?.map(child => child.text || '').join('') || ''
+        return `<p>${text}</p>`
+      }
+      return ''
+    }).join('')
+  }
+  
+  return ''
+}
+
 // ニュース詳細を開く
 const openNewsDetail = (news) => {
   selectedNews.value = news
@@ -157,8 +209,14 @@ const closeNewsDetail = () => {
 // クエリパラメータで指定された記事を開く
 const openArticleFromQuery = () => {
   const articleId = route.query.article
+  console.log('クエリパラメータの記事ID:', articleId, typeof articleId)
+  console.log('利用可能な記事:', newsPosts.value)
   if (articleId && newsPosts.value.length > 0) {
-    const article = newsPosts.value.find(post => post.id === articleId)
+    // 文字列と数値の両方に対応
+    const article = newsPosts.value.find(post => 
+      post.id == articleId || post.id === articleId || String(post.id) === articleId
+    )
+    console.log('見つかった記事:', article)
     if (article) {
       openNewsDetail(article)
     }
@@ -171,9 +229,13 @@ onMounted(() => {
 })
 
 // ニュース記事が読み込まれた後にクエリパラメータをチェック
-watch(newsPosts, () => {
-  if (newsPosts.value.length > 0) {
-    openArticleFromQuery()
+watch(newsPosts, (newPosts) => {
+  console.log('記事が読み込まれました:', newPosts.length)
+  if (newPosts.length > 0) {
+    // 少し遅延を入れてからクエリパラメータをチェック
+    setTimeout(() => {
+      openArticleFromQuery()
+    }, 100)
   }
 }, { immediate: true })
 </script>

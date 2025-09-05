@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen text-[#3f3b35]" style="background-color: #c1b8ac;">
+  <div class="min-h-screen text-[#3f3b35]">
     <!-- ヘッダー（スマホのみ表示、Roomページでは上にスライドアウト） -->
     <Header 
       class="md:hidden transition-all duration-1000 ease-in-out"
@@ -29,23 +29,29 @@
       
       <!-- PCレイアウト（横配置） -->
       <div class="hidden md:flex h-screen">
-        <!-- サイドメニュー（Roomページでは左にスライドアウト） -->
+        <!-- サイドメニュー（Roomページでは左にスライドアウト、固定位置） -->
         <aside 
-          class="w-64 border-r border-gray-300 flex flex-col transition-all duration-1000 ease-in-out"
+          class="fixed left-0 top-0 w-64 h-full border-r border-gray-300 flex flex-col transition-all duration-1000 ease-in-out z-10"
           :class="{ 'transform -translate-x-full opacity-0 pointer-events-none': shouldHideMenu }"
         >
           <div class="p-6 flex-1">
             <GlobalMenu />
           </div>
+          <!-- コピーライト（サイドバー最下部） -->
+          <div class="p-6 border-t border-gray-300">
+            <div class="text-center">
+              <p class="text-sm">&copy; 2025 Sanosuke.</p>
+            </div>
+          </div>
         </aside>
         
-        <!-- メインコンテンツ -->
-        <div class="flex-1 flex flex-col">
+        <!-- メインコンテンツ（サイドメニューの幅分だけ左にずらす） -->
+        <div class="flex-1 flex flex-col ml-64">
           <!-- コンテンツエリア -->
           <div class="flex-1 flex items-center justify-center">
-            <div class="content-wrapper w-full h-full flex items-center justify-center p-8">
-              <div class="content-area relative z-10 w-full mx-auto flex flex-col rounded-2xl overflow-hidden">
-                <div class="content-inner relative z-10 p-6 sm:p-12 h-full overflow-auto">
+            <div class="content-wrapper w-full h-full flex items-center justify-center">
+              <div class="content-area relative z-10 w-full mx-auto flex flex-col overflow-hidden">
+                <div class="content-inner relative z-10 h-full overflow-auto">
                   <!-- 通常コンテンツ（Roomページではフェードアウト） -->
                   <div 
                     v-if="!isRoomPage"
@@ -66,16 +72,6 @@
               </div>
             </div>
           </div>
-          
-          <!-- PCフッター（Roomページでは下にスライドアウト） -->
-          <footer 
-            class="border-t border-gray-300 p-6 transition-all duration-1000 ease-in-out"
-            :class="{ 'transform translate-y-full opacity-0 pointer-events-none': shouldHideMenu }"
-          >
-            <div class="text-center">
-              <p class="text-sm">&copy; 2025 Sanosuke.</p>
-            </div>
-          </footer>
         </div>
       </div>
     </main>

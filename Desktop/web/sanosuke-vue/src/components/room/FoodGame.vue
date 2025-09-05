@@ -55,9 +55,14 @@
       <p>最終スコア: {{ score }}</p>
       <p>満腹度: {{ hungerLevel }}%</p>
       <p>あげたごはん: {{ fedCount }}回</p>
-      <button @click="restartGame" class="restart-btn">
-        もう一度遊ぶ
-      </button>
+      <div class="result-buttons">
+        <button @click="restartGame" class="restart-btn">
+          もう一度遊ぶ
+        </button>
+        <button @click="backToSelection" class="back-btn">
+          ゲーム選択に戻る
+        </button>
+      </div>
     </div>
     
     <!-- ゲーム開始ボタン -->
@@ -73,6 +78,8 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+
+const emit = defineEmits(['game-end'])
 
 const gameStarted = ref(false)
 const gameOver = ref(false)
@@ -178,7 +185,6 @@ const feedSano = (food) => {
 // ゲーム終了
 const endGame = () => {
   gameOver.value = true
-  gameStarted.value = false
   foods.value = []
   
   if (countdownTimer) clearInterval(countdownTimer)
@@ -190,6 +196,11 @@ const endGame = () => {
 const restartGame = () => {
   gameOver.value = false
   startGame()
+}
+
+// ゲーム選択に戻る
+const backToSelection = () => {
+  emit('game-end')
 }
 
 onUnmounted(() => {
@@ -207,21 +218,23 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-  border-radius: 12px;
+  background: var(--color-bg-main, #c1b8ac);
+  border-radius: var(--radius-lg, 24px);
   padding: 2rem;
-  color: #333;
+  color: var(--color-secondary, #3f3b35);
   position: relative;
+  font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif);
 }
 
 .game-area {
   width: 100%;
   height: 400px;
   position: relative;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
+  background: var(--color-bg-accent, #d1ccbe);
+  border-radius: var(--radius-md, 16px);
   backdrop-filter: blur(10px);
   margin-bottom: 2rem;
+  box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.08));
 }
 
 .sano-area {
@@ -241,19 +254,20 @@ onUnmounted(() => {
   font-size: 1.2rem;
   font-weight: bold;
   margin-bottom: 0.5rem;
+  color: var(--color-secondary, #3f3b35);
 }
 
 .hunger-bar {
   width: 120px;
   height: 8px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 4px;
   overflow: hidden;
 }
 
 .hunger-fill {
   height: 100%;
-  background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+  background: linear-gradient(90deg, var(--color-accent, #4ade80), var(--color-primary, #aa7748));
   transition: width 0.3s ease;
 }
 
@@ -283,10 +297,11 @@ onUnmounted(() => {
   position: absolute;
   top: 20px;
   right: 20px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--color-bg-card, #fff);
   padding: 1rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-sm, 8px);
+  box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.08));
+  color: var(--color-secondary, #3f3b35);
 }
 
 .tray-label {
@@ -294,6 +309,7 @@ onUnmounted(() => {
   font-weight: bold;
   margin-bottom: 0.5rem;
   text-align: center;
+  color: var(--color-secondary, #3f3b35);
 }
 
 .tray-items {
@@ -314,7 +330,7 @@ onUnmounted(() => {
 }
 
 .tray-food.selected {
-  background: #4ecdc4;
+  background: var(--color-accent, #4ade80);
   color: white;
 }
 
@@ -324,32 +340,68 @@ onUnmounted(() => {
   margin-bottom: 2rem;
   font-size: 1.2rem;
   font-weight: bold;
+  color: var(--color-secondary, #3f3b35);
 }
 
 .game-result, .game-start {
   text-align: center;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--color-bg-card, #fff);
   padding: 2rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md, 16px);
   backdrop-filter: blur(10px);
-  color: #333;
+  color: var(--color-secondary, #3f3b35);
+  box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.08));
 }
 
-.restart-btn, .start-btn {
-  background: #4ecdc4;
+.game-result h3 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1.5rem;
+  color: var(--color-secondary, #3f3b35);
+}
+
+.game-result p {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: var(--color-secondary, #3f3b35);
+}
+
+.result-buttons {
+  display: flex;
+  gap: 1.5rem !important;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.result-buttons button {
+  margin: 0 0.75rem;
+}
+
+.restart-btn, .start-btn, .back-btn {
+  background: var(--color-accent, #4ade80);
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm, 8px);
   font-size: 1rem;
   font-weight: bold;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 1rem;
+  font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif);
+}
+
+.back-btn {
+  background: var(--color-secondary, #3f3b35);
 }
 
 .restart-btn:hover, .start-btn:hover {
-  background: #45b7aa;
+  background: var(--color-primary, #aa7748);
+  transform: translateY(-2px);
+}
+
+.back-btn:hover {
+  background: var(--color-secondary, #3f3b35);
+  opacity: 0.8;
   transform: translateY(-2px);
 }
 
@@ -364,10 +416,10 @@ onUnmounted(() => {
 
 @keyframes glow {
   from {
-    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+    filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.5));
   }
   to {
-    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8));
+    filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.8));
   }
 }
 </style> 

@@ -1,3 +1,5 @@
+@import '../styles/design-tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,6 +15,16 @@
   font-style: normal;
   font-size: 1.5rem;
   line-height: 1.6;
-  background-color: #dbdbd5;
+  background-color: #8a8f8a !important;
   color: #345163;
+}
+
+.font-skippy {
+  font-family: "skippy-sharp", sans-serif;
+}
+
+.font-annabelle {
+  font-family: "annabelle", sans-serif;
+  font-weight: 400;
+  font-style: normal;
 }

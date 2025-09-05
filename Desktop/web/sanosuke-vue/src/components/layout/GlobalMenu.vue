@@ -9,7 +9,6 @@
           class="h-12 w-auto"
         />
       </div>
-      <p class="text-sm">Portfolio Site</p>
     </div>
     
     <!-- メニューリスト -->

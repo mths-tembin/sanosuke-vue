@@ -1,22 +1,36 @@
 <template>
   <div class="fixed inset-0 bg-black z-50 transition-all duration-600 ease-in-out" :class="{ 'opacity-0 scale-90': !isVisible }">
     <!-- メインコンテンツエリア -->
-    <div class="absolute inset-0 flex flex-col p-8">
-      <!-- 上部エリア（時計と説明） -->
-      <div class="flex-1 flex items-center justify-center relative">
-        <!-- 時計（左上） -->
-        <div class="absolute top-0 left-0 z-20">
+    <div class="absolute inset-0 flex flex-col p-4 md:p-8">
+      <!-- 上部エリア（戻るボタン、ステータス、時計） -->
+      <div class="flex justify-between items-center mb-4 md:mb-6">
+        <!-- 戻るボタン（矢印のみ） -->
+        <button 
+          @click="goBack"
+          class="bg-white bg-opacity-20 backdrop-blur-sm text-white p-2 md:p-3 rounded-full hover:bg-opacity-30 transition-all duration-300 shadow-lg flex-shrink-0"
+          title="戻る"
+        >
+          <svg class="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        
+        <!-- さのすけのステータス（中央固定） -->
+        <div class="absolute left-1/2 transform -translate-x-1/2 bg-white text-[#3f3b35] px-3 py-2 md:px-4 md:py-3 rounded-lg shadow-lg min-w-[200px] md:min-w-[250px] text-center">
+          <div class="text-xs md:text-sm opacity-80 mb-1">さのすけの様子</div>
+          <div class="text-xs md:text-sm">{{ timeSlotDescription }}</div>
+          <!-- 吹き出しの三角形 -->
+          <div class="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white"></div>
+        </div>
+        
+        <!-- デジタル時計（白文字、ボックスなし） -->
+        <div class="text-white flex-shrink-0">
           <AnalogClock :current-time="currentTime" />
         </div>
-        
-        <!-- 時間帯説明（右上） -->
-        <div class="absolute top-0 right-0 z-20">
-          <div class="bg-white bg-opacity-10 backdrop-blur-sm text-white px-6 py-4 rounded-lg max-w-xs">
-            <div class="text-sm opacity-80 mb-2">さのすけの様子</div>
-            <div class="text-base">{{ timeSlotDescription }}</div>
-          </div>
-        </div>
-        
+      </div>
+      
+      <!-- メインコンテンツエリア -->
+      <div class="flex-1 flex items-center justify-center relative min-h-0">
         <!-- 動画プレイヤー -->
         <div v-if="currentMode === 'observe'" class="w-full h-full max-w-4xl mx-auto">
           <VideoPlayer 
@@ -32,50 +46,28 @@
       </div>
       
       <!-- 下部エリア（ボタン類） -->
-      <div class="mt-8 flex flex-col items-center space-y-4">
+      <div class="mt-4 md:mt-8 flex justify-center pb-4 md:pb-8">
         <!-- インタラクションボタン -->
-        <div class="flex space-x-4">
+        <div class="flex space-x-2 md:space-x-4">
           <!-- 観察モードボタン -->
           <button 
             @click="setMode('observe')"
-            class="px-8 py-4 bg-white bg-opacity-20 text-white rounded-full hover:bg-opacity-30 transition-all backdrop-blur-sm shadow-lg font-medium"
-            :class="{ 'bg-opacity-40 ring-2 ring-white ring-opacity-50': currentMode === 'observe' }"
+            class="px-4 py-2 md:px-8 md:py-4 bg-white bg-opacity-20 text-white rounded hover:bg-opacity-30 transition-all text-sm font-medium"
+            :class="{ 'bg-opacity-40': currentMode === 'observe' }"
           >
-            👀 観察する
+            観察する
           </button>
           
           <!-- インタラクションモードボタン -->
           <button 
             @click="setMode('interact')"
-            class="px-8 py-4 bg-white bg-opacity-20 text-white rounded-full hover:bg-opacity-30 transition-all backdrop-blur-sm shadow-lg font-medium"
-            :class="{ 'bg-opacity-40 ring-2 ring-white ring-opacity-50': currentMode === 'interact' }"
+            class="px-4 py-2 md:px-8 md:py-4 bg-white bg-opacity-20 text-white rounded hover:bg-opacity-30 transition-all text-sm font-medium"
+            :class="{ 'bg-opacity-40': currentMode === 'interact' }"
           >
-            🎮 遊ぶ
+            遊ぶ
           </button>
         </div>
-        
-        <!-- 戻るボタン -->
-        <button 
-          @click="goBack"
-          class="px-6 py-3 bg-white bg-opacity-20 backdrop-blur-sm text-white rounded-full hover:bg-opacity-30 transition-all duration-300 shadow-lg font-medium"
-          title="戻る"
-        >
-          ← 戻る
-        </button>
       </div>
-    </div>
-
-    <!-- 戻るボタン（右上） -->
-    <div class="absolute top-8 right-8 z-20">
-      <button 
-        @click="goBack"
-        class="bg-white bg-opacity-20 backdrop-blur-sm text-white p-3 rounded-full hover:bg-opacity-30 transition-all duration-300 shadow-lg"
-        title="戻る"
-      >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-        </svg>
-      </button>
     </div>
   </div>
 </template>

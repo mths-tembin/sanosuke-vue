@@ -43,7 +43,7 @@
     
     <!-- メニューパネル -->
     <div 
-      class="fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-50 transform transition-transform duration-500 ease-out"
+      class="fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-out"
       :class="{ 'translate-x-0': isMenuOpen, '-translate-x-full': !isMenuOpen }"
     >
       <div class="p-6 h-full flex flex-col">
@@ -134,7 +134,7 @@ const closeMenu = () => {
 .menu-item {
   opacity: 0;
   transform: translateY(-1rem);
-  transition: all 0.5s ease;
+  transition: all 0.3s ease;
   transition-delay: 0ms;
 }
 

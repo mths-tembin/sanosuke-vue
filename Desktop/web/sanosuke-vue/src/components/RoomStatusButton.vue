@@ -1,8 +1,8 @@
 <template>
-  <div class="fixed bottom-6 right-6 z-40">
+  <div class="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
     <div class="relative">
       <!-- 動画プレビュー（円形） -->
-      <div class="w-[100px] h-[100px] md:w-[250px] md:h-[250px] rounded-full overflow-hidden animate-float shadow-lg">
+      <div class="w-[56px] h-[56px] md:w-[70px] md:h-[70px] lg:w-[175px] lg:h-[175px] rounded-full overflow-hidden animate-float shadow-lg">
         <video 
           v-if="currentVideo"
           :src="currentVideo" 
@@ -14,12 +14,12 @@
         />
         <!-- 動画がない場合のフォールバック -->
         <div v-else class="w-full h-full bg-[#aa7748] flex items-center justify-center">
-          <div class="text-white text-2xl">🏠</div>
+          <div class="text-white text-lg md:text-2xl">🏠</div>
         </div>
       </div>
       
       <!-- 吹き出しテキスト -->
-      <div class="absolute -top-2 -left-2 bg-white text-[#3f3b35] px-3 py-2 rounded-lg text-sm shadow-lg animate-bounce">
+      <div class="absolute -top-1 -left-1 md:-top-2 md:-left-2 bg-white text-[#3f3b35] px-2 py-1 md:px-3 md:py-2 rounded-lg text-xs md:text-sm shadow-lg animate-bounce">
         <div class="font-medium">さのすけの部屋</div>
         <div class="text-xs opacity-70">見てく？</div>
         <!-- 吹き出しの矢印 -->
@@ -33,17 +33,16 @@
         title="さのすけの様子を見る"
       >
         <!-- 時間表示（小さく） -->
-        <div class="absolute -top-1 -right-1 bg-white text-[#aa7748] text-xs px-1.5 py-0.5 rounded-full font-medium animate-pulse">
+        <div class="absolute -top-1 -right-1 bg-white text-[#aa7748] text-xs px-1 py-0.5 md:px-1.5 md:py-0.5 rounded-full font-medium animate-pulse">
           {{ currentTimeFormatted }}
         </div>
       </button>
       
       <!-- ホバー時の詳細表示 -->
-      <div class="absolute bottom-full right-0 mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-        <div class="bg-[#8a5f3a] text-white px-3 py-2 rounded-lg text-sm whitespace-nowrap shadow-lg animate-fade-in">
+      <div class="absolute bottom-full right-0 mb-2 md:mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+        <div class="bg-[#8a5f3a] text-white px-2 py-1 md:px-3 md:py-2 rounded-lg text-xs md:text-sm whitespace-nowrap shadow-lg animate-fade-in">
           <div class="font-medium mb-1">さのすけの様子</div>
           <div class="text-xs opacity-80">{{ timeSlotDescription }}</div>
-          <div class="text-xs opacity-60 mt-1">{{ timeSlotEmoji }}</div>
         </div>
         <!-- 矢印 -->
         <div class="absolute top-full right-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-[#8a5f3a]"></div>
@@ -77,16 +76,7 @@ const currentTimeFormatted = computed(() => {
   })
 })
 
-// 時間帯別の絵文字
-const timeSlotEmoji = computed(() => {
-  const emojis = {
-    morning: '🌅',
-    afternoon: '🎮',
-    evening: '🌆',
-    night: '🌙'
-  }
-  return emojis[timeSlot.value]
-})
+// 時間帯別の絵文字は削除
 
 // ROOMページに遷移
 const goToRoom = () => {

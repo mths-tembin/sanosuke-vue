@@ -1,0 +1,30 @@
+:root {
+  /* === カラースキーム === */
+  --color-bg-main: #c1b8ac;      /* メイン背景色 */
+  --color-bg-card: #fff;         /* カード・モジュール背景 */
+  --color-bg-accent: #d1ccbe;    /* アクセント背景 */
+  --color-primary: #aa7748;      /* プライマリ（ボタン・リンク等） */
+  --color-secondary: #3f3b35;    /* セカンダリ（テキスト・アイコン等） */
+  --color-accent: #4ade80;       /* アクセント（強調・成功） */
+  --color-danger: #e53e3e;       /* エラー・警告 */
+  --color-border: #e5e7eb;       /* 枠線・区切り */
+
+  /* === フォント === */
+  --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --font-h1: "annabelle", sans-serif;
+  --font-skippy: "skippy-sharp", sans-serif;
+
+  /* === ボーダー・シャドウ === */
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 8px;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+/* 使い方例：
+  background: var(--color-bg-main);
+  color: var(--color-secondary);
+  font-family: var(--font-h1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+*/ 

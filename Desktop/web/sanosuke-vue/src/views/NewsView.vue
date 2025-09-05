@@ -186,8 +186,30 @@ const formatContent = (content) => {
   if (Array.isArray(content)) {
     return content.map(block => {
       if (block.type === 'paragraph') {
+        const text = block.children?.map(child => {
+          if (child.type === 'text') {
+            return child.text || ''
+          } else if (child.type === 'link') {
+            const linkText = child.children?.map(linkChild => linkChild.text || '').join('') || ''
+            return `<a href="${child.url}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
+          }
+          return ''
+        }).join('') || ''
+        return text ? `<p>${text}</p>` : '<p></p>'
+      } else if (block.type === 'heading') {
+        const level = block.level || 1
         const text = block.children?.map(child => child.text || '').join('') || ''
-        return `<p>${text}</p>`
+        return `<h${level}>${text}</h${level}>`
+      } else if (block.type === 'list') {
+        const listItems = block.children?.map(item => {
+          const itemText = item.children?.map(child => child.text || '').join('') || ''
+          return `<li>${itemText}</li>`
+        }).join('') || ''
+        const listTag = block.format === 'ordered' ? 'ol' : 'ul'
+        return `<${listTag}>${listItems}</${listTag}>`
+      } else if (block.type === 'quote') {
+        const text = block.children?.map(child => child.text || '').join('') || ''
+        return `<blockquote>${text}</blockquote>`
       }
       return ''
     }).join('')

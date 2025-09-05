@@ -83,7 +83,8 @@
     />
     
     <!-- ROOM状況ボタン（ROOMページ以外で表示） -->
-    <RoomStatusButton v-if="!isRoomPage" />
+    <!-- ROOMとCONTACTは一時的に非表示 -->
+    <!-- <RoomStatusButton v-if="!isRoomPage" /> -->
   </div>
 </template>
 

@@ -28,3 +28,55 @@
   font-weight: 400;
   font-style: normal;
 }
+
+.font-eixample {
+  font-family: "eixample-dip", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.font-eixample-bold {
+  font-family: "eixample-dip", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+/* メニューと見出しのフォント設定 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "eixample-dip", sans-serif !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+}
+
+/* より具体的な見出しセレクタ */
+.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl {
+  font-family: "eixample-dip", sans-serif !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+}
+
+/* ページタイトル用 */
+.page-title, .section-title {
+  font-family: "eixample-dip", sans-serif !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+}
+
+/* メニューアイテムのフォント設定 */
+.menu-item, .global-menu span, .global-menu a {
+  font-family: "eixample-dip", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 16px;
+}
+
+/* Tailwindのフォントクラスを上書き */
+.font-bold {
+  font-family: "eixample-dip", sans-serif !important;
+  font-weight: 700 !important;
+}
+
+.font-medium {
+  font-family: "eixample-dip", sans-serif !important;
+  font-weight: 400 !important;
+}

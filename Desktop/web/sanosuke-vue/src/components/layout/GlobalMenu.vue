@@ -40,6 +40,8 @@
           <span>NEWS</span>
         </router-link>
       </li>
+      <!-- ROOMとCONTACTは一時的に非表示 -->
+      <!--
       <li>
         <router-link 
           to="/room" 
@@ -58,6 +60,7 @@
           <span>CONTACT</span>
         </router-link>
       </li>
+      -->
     </ul>
     
     <!-- SNSリンク -->

@@ -83,6 +83,8 @@
           >
             <span class="font-medium">NEWS</span>
           </router-link>
+          <!-- ROOMとCONTACTは一時的に非表示 -->
+          <!--
           <router-link 
             to="/room" 
             class="flex items-center px-4 py-3 hover:bg-gray-50 rounded-lg menu-item"
@@ -101,6 +103,7 @@
           >
             <span class="font-medium">CONTACT</span>
           </router-link>
+          -->
         </nav>
         
         <!-- メニューフッター -->

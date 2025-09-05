@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="container mx-auto px-4 py-8 md:py-12">
-      <h1 class="text-lg md:text-xl font-bold mb-6 text-center">NEWS</h1>
+    <div class="container mx-auto px-4 pt-4 pb-8 md:pt-6 md:pb-12">
+      <h1 class="font-bold mb-6 text-center" style="font-size: 1.5rem;">NEWS</h1>
       
       <div class="max-w-4xl mx-auto">
         <!-- ローディング状態 -->
@@ -22,42 +22,35 @@
         </div>
         
         <!-- ニュース一覧 -->
-        <div v-else-if="newsPosts.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          <article v-for="post in newsPosts" :key="post.id" class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden border border-gray-100">
-            <!-- 画像がある場合 -->
-            <div v-if="post.Image" class="relative h-48 overflow-hidden">
+        <div v-else-if="newsPosts.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-12 lg:gap-16 xl:gap-20">
+          <article v-for="post in newsPosts" :key="post.id" class="rounded-lg overflow-hidden">
+            <!-- カテゴリーラベルと日付（画像上に配置） -->
+            <div class="py-3 flex items-center justify-between">
+              <!-- カテゴリーラベル -->
+              <span v-if="post.category" class="text-xs font-medium text-gray-900">
+                {{ post.category.name }}
+              </span>
+              <time class="text-xs text-gray-900">
+                {{ formatDate(post.publishDate || post.publishedAt) }}
+              </time>
+            </div>
+            
+            <!-- 画像部分（常に表示） -->
+            <div class="relative h-48 overflow-hidden bg-gray-200 cursor-pointer" @click="openNewsDetail(post)">
               <img 
-                :src="`${STRAPI_API_URL}${post.Image.url}`"
-                :alt="post.Image.alternativeText || post.title"
+                :src="post.Image ? `${STRAPI_API_URL}${post.Image.url}` : '/images/common/logo-sanosuke-color.png'"
+                :alt="post.Image ? (post.Image.alternativeText || post.title) : post.title"
                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
               />
-              <!-- カテゴリーラベル（画像上にオーバーレイ） -->
-              <div v-if="post.category" class="absolute top-3 left-3">
-                <span class="inline-block px-3 py-1 text-xs font-medium bg-white/90 backdrop-blur-sm text-stone-700 rounded-full shadow-sm">
-                  {{ post.category.name }}
-                </span>
-              </div>
             </div>
             
             <!-- カードコンテンツ -->
-            <div class="p-4">
-              <!-- 日付 -->
-              <time class="text-xs text-gray-500 mb-2 block">
-                {{ formatDate(post.publishDate || post.publishedAt) }}
-              </time>
-              
-              <!-- カテゴリーラベル（画像がない場合） -->
-              <div v-if="!post.Image && post.category" class="mb-3">
-                <span class="inline-block px-2 py-1 text-xs font-medium bg-stone-100 text-stone-700 rounded-full">
-                  {{ post.category.name }}
-                </span>
-              </div>
-              
+            <div class="pt-3">
               <!-- タイトル -->
               <h2 
                 @click="openNewsDetail(post)"
-                class="text-lg font-bold text-gray-900 hover:text-stone-600 cursor-pointer transition-colors duration-200 line-clamp-2"
-                style="font-size: 18px;"
+                class="font-normal text-gray-900 hover:text-stone-600 cursor-pointer transition-colors duration-200 line-clamp-2"
+                style="font-size: 16px;"
               >
                 {{ post.title }}
               </h2>
@@ -174,42 +167,96 @@ const formatDate = (dateString) => {
 }
 
 // Strapiのリッチテキストエディタ形式のcontentをHTMLに変換
+// MarkdownリンクをHTMLリンクに変換する関数
+const convertMarkdownLinks = (text) => {
+  if (!text) return text
+  
+  // HTMLエンティティをデコード
+  let cleanText = text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+  
+  // 既にHTMLタグが含まれている場合は処理をスキップ
+  if (cleanText.includes('<a href=')) {
+    return cleanText
+  }
+  
+  // 通常のMarkdownリンク [テキスト](URL) を処理
+  let result = cleanText.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, linkText, url) => {
+    // URLが "link" の場合は、リンクテキストをURLとして使用
+    if (url === 'link' && linkText.startsWith('http')) {
+      return `<a href="${linkText}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline">${linkText}</a>`
+    }
+    // 通常のMarkdownリンク
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline">${linkText}</a>`
+  })
+  
+  // 単純なURLも自動的にリンク化（既にリンク化されていない場合のみ）
+  if (!result.includes('<a href=')) {
+    result = result.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline">$1</a>')
+  }
+  
+  return result
+}
+
 const formatContent = (content) => {
   if (!content) return ''
   
-  // 文字列の場合はそのまま返す
+  let parsedContent = content
+  
+  // 文字列の場合はJSONとしてパースを試行
   if (typeof content === 'string') {
-    return content
+    try {
+      parsedContent = JSON.parse(content)
+    } catch (e) {
+      // JSONパースに失敗した場合は、Markdownリンクを変換して改行を<br>に変換して返す
+      return convertMarkdownLinks(content).replace(/\n/g, '<br>')
+    }
   }
   
   // 配列の場合はStrapiのリッチテキストエディタ形式として処理
-  if (Array.isArray(content)) {
-    return content.map(block => {
+  if (Array.isArray(parsedContent)) {
+    return parsedContent.map(block => {
       if (block.type === 'paragraph') {
         const text = block.children?.map(child => {
           if (child.type === 'text') {
-            return child.text || ''
+            // 改行文字を<br>に変換し、Markdownリンクも変換
+            const textWithBreaks = (child.text || '').replace(/\n/g, '<br>')
+            return convertMarkdownLinks(textWithBreaks)
           } else if (child.type === 'link') {
-            const linkText = child.children?.map(linkChild => linkChild.text || '').join('') || ''
-            return `<a href="${child.url}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
+            const linkText = child.children?.map(linkChild => 
+              (linkChild.text || '').replace(/\n/g, '<br>')
+            ).join('') || ''
+            return `<a href="${child.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline">${linkText}</a>`
           }
           return ''
         }).join('') || ''
         return text ? `<p>${text}</p>` : '<p></p>'
       } else if (block.type === 'heading') {
         const level = block.level || 1
-        const text = block.children?.map(child => child.text || '').join('') || ''
+        const text = block.children?.map(child => {
+          const textWithBreaks = (child.text || '').replace(/\n/g, '<br>')
+          return convertMarkdownLinks(textWithBreaks)
+        }).join('') || ''
         return `<h${level}>${text}</h${level}>`
       } else if (block.type === 'list') {
         const listItems = block.children?.map(item => {
-          const itemText = item.children?.map(child => child.text || '').join('') || ''
+          const itemText = item.children?.map(child => {
+            const textWithBreaks = (child.text || '').replace(/\n/g, '<br>')
+            return convertMarkdownLinks(textWithBreaks)
+          }).join('') || ''
           return `<li>${itemText}</li>`
         }).join('') || ''
         const listTag = block.format === 'ordered' ? 'ol' : 'ul'
         return `<${listTag}>${listItems}</${listTag}>`
       } else if (block.type === 'quote') {
-        const text = block.children?.map(child => child.text || '').join('') || ''
-        return `<blockquote>${text}</blockquote>`
+        const text = block.children?.map(child => {
+          const textWithBreaks = (child.text || '').replace(/\n/g, '<br>')
+          return convertMarkdownLinks(textWithBreaks)
+        }).join('') || ''
+        return `<blockquote class="border-l-4 border-gray-300 pl-4 italic">${text}</blockquote>`
       }
       return ''
     }).join('')
